@@ -10,7 +10,6 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Authentication
 
 - [ ] **AUTH-01**: User can register with email and password
-- [ ] **AUTH-02**: User receives email verification after signup
 - [ ] **AUTH-03**: User can login with email and password
 - [ ] **AUTH-04**: User session persists across browser refresh via httpOnly cookies
 - [ ] **AUTH-05**: User can logout from any page
@@ -29,6 +28,7 @@ Deferred to future release. Tracked but not in current roadmap.
 
 ### Authentication
 
+- [ ] **AUTH-02**: User receives email verification after signup
 - **AUTH-08**: OAuth login (Google, GitHub)
 - **AUTH-09**: Password reset via email
 - **AUTH-10**: Email verification link resend
@@ -59,7 +59,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
+| AUTH-02 | v2 (Out of scope) | Deferred |
 | AUTH-03 | Phase 1 | Pending |
 | AUTH-04 | Phase 1 | Pending |
 | AUTH-05 | Phase 1 | Pending |
@@ -70,8 +70,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-03 | Phase 2 | Pending |
 
 **Coverage:**
-- v1 requirements: 10 total
-- Mapped to phases: 10
+- v1 requirements: 9 total (AUTH-02 moved to v2)
+- Mapped to phases: 9
 - Unmapped: 0 ✓
 
 ---
