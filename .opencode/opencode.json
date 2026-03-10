@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": {
+      "D:/React/react-19/.opencode/get-shit-done/*": "allow"
+    },
+    "external_directory": {
+      "D:/React/react-19/.opencode/get-shit-done/*": "allow"
+    }
+  }
+}
