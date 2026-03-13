@@ -31,8 +31,8 @@ Build a personal knowledge workspace where each user can securely store notes an
   - [x] 01-01-PLAN.md → Authentication
 * [x] **Phase 2: Notes Management** _(v0)_
   - [x] 02-01-PLAN.md → Notes CRUD
-* [ ] **Phase 3: Document Upload System** _(v1)_
-  - [ ] 03-01-PLAN.md → Document Upload
+* [x] **Phase 3: Document Upload System** _(v1)_
+  - [x] 03-01-PLAN.md → Document Upload
 * [ ] **Phase 4: RAG Pipeline** _(v1)_
 * [ ] **Phase 5: AI Knowledge Chat** _(v2)_
 * [ ] **Phase 6: UX & Performance Improvements** _(v2)_
