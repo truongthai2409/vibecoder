@@ -1,36 +1,198 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🧠 Personal Knowledge AI
 
-## Getting Started
+A personal knowledge workspace where you can securely store notes and documents, then use AI to query, recall, and reason over your own data with fast, reliable responses.
 
-First, run the development server:
+## ✨ Key Features
+
+- 📝 **Notes Management** — Create, edit, delete, and organize personal notes
+- 📄 **Document Upload** — Upload PDF, TXT, DOCX documents for AI processing
+- 🤖 **AI Knowledge Chat** — Ask questions about your knowledge base with RAG-powered answers
+- 🔍 **Semantic Search** — Find information using natural language queries
+- 🔐 **Secure Authentication** — Session-based auth with httpOnly cookies
+
+## 🛠 Tech Stack
+
+| Category | Technology |
+|----------|-------------|
+| **Framework** | Next.js 16 (App Router) |
+| **Frontend** | React 19, TypeScript |
+| **Styling** | TailwindCSS, MUI |
+| **Backend** | Supabase (Auth, Database, Storage) |
+| **AI** | OpenAI / LangChain, pgvector |
+| **Vector DB** | Supabase pgvector |
+
+## 📦 Prerequisites
+
+- Node.js 18+
+- npm or yarn or pnpm
+- Supabase account (for backend services)
+
+## 🚀 Quick Start
+
+### 1. Clone and Install
+
+```bash
+git clone <repository-url>
+cd react-19
+npm install
+```
+
+### 2. Environment Variables
+
+Create a `.env.local` file in the root directory:
+
+```env
+API_URL=http://localhost:3000/api
+```
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `API_URL` | Backend API URL | ✅ Yes |
+
+### 3. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📁 Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├── app/                          # Next.js App Router
+│   ├── (login)/                  # Route group - public auth pages
+│   │   ├── action/               # Authentication server actions
+│   │   │   ├── login.ts          # Login action
+│   │   │   ├── register.ts       # Registration action
+│   │   │   └── logout.ts         # Logout action
+│   │   ├── login.tsx             # Login page
+│   │   └── register/             # Register page
+│   ├── (dashboard)/              # Route group - protected pages
+│   │   ├── action/notes/         # Notes server actions
+│   │   │   ├── create-note.ts    # Create note
+│   │   │   ├── update-note.ts    # Update note
+│   │   │   ├── delete-note.ts    # Delete note
+│   │   │   ├── get-note.ts       # Get single note
+│   │   │   └── get-notes.ts      # Get all notes
+│   │   ├── dashboard/            # Dashboard pages
+│   │   ├── notes/                # Notes pages
+│   │   └── layout.tsx            # Dashboard layout with sidebar
+│   ├── layout.tsx               # Root layout
+│   └── page.tsx                 # Homepage
+├── components/                   # React components
+│   ├── home/                     # Homepage components
+│   └── ui/                       # Shared UI components
+├── lib/                          # Utility libraries
+│   └── session.ts                # Session verification utilities
+└── types/                        # TypeScript type definitions
 
-## Learn More
+middleware.ts                     # Route protection middleware
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 📜 Available Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server (localhost:3000) |
+| `npm run build` | Create production build |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint on all files |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🏗 Architecture
 
-## Deploy on Vercel
+For detailed technical architecture, see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Route Groups
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **(login)** — Public routes for authentication (no auth required)
+- **(dashboard)** — Protected routes requiring authentication
+
+### Authentication Flow
+
+```
+Login Form → loginAction → API → httpOnly Cookies
+                                            ↓
+                               Middleware → Session Verify
+                                            ↓
+                                 Protected Routes
+```
+
+### Server Actions Pattern
+
+This project uses React 19's `useActionState` for form handling:
+
+```tsx
+"use client";
+import { useActionState } from "react";
+import { loginAction } from "./action/login";
+
+const [state, formAction, isPending] = useActionState(loginAction, initialState);
+```
+
+## 📚 API Reference
+
+For complete server actions documentation, see [docs/API.md](./docs/API.md).
+
+### Authentication Actions
+
+| Action | Purpose |
+|--------|---------|
+| `loginAction` | Authenticate user, set session cookies |
+| `registerAction` | Create new user account |
+| `logoutAction` | Clear session, redirect to login |
+
+### Notes Actions
+
+| Action | Purpose |
+|--------|---------|
+| `createNoteAction` | Create a new note |
+| `updateNoteAction` | Update existing note |
+| `deleteNoteAction` | Delete a note |
+| `getNote` | Fetch single note by ID |
+| `getNotes` | Fetch all notes for user |
+
+## 🔒 Security
+
+- **httpOnly cookies** for token storage (prevents XSS)
+- **secure flag** in production (HTTPS only)
+- **sameSite: lax** for CSRF protection
+- **Middleware protection** for all dashboard routes
+
+## 🤝 Contributing
+
+See [AGENTS.md](./AGENTS.md) for development guidelines and code style conventions.
+
+### Code Style
+
+- TypeScript for all files
+- React 19 with `useActionState` for forms
+- TailwindCSS preferred for styling
+- Server Actions with `"use server"` directive
+- Named exports preferred for components
+
+### Branch Naming
+
+```
+feature/description
+fix/description
+docs/description
+```
+
+### Commit Convention
+
+```
+feat: add new feature
+fix: fix bug description
+docs: update documentation
+refactor: code cleanup
+```
+
+## 📄 License
+
+MIT License — see LICENSE file for details.
+
+---
+
+Built with ❤️ using Next.js, React 19, and Supabase.
