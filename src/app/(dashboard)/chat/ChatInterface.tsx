@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { askQuestionAction } from "@/app/(dashboard)/action/chat/ask-question";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 
 type Message = {
   id?: string;
@@ -9,120 +8,235 @@ type Message = {
   answer: string;
   sources?: Array<{ title: string; snippet: string }>;
   createdAt?: string;
+  isStreaming?: boolean;
 };
 
-type ChatState = {
-  answer?: string;
-  sources?: Array<{ title: string; snippet: string }>;
-  error?: string;
-};
+const MessageBubble = React.memo(function MessageBubble({
+  message,
+  isUser,
+}: {
+  message: Message;
+  isUser: boolean;
+}) {
+  return (
+    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+      <div
+        className={`max-w-[80%] rounded-lg px-4 py-2 ${
+          isUser
+            ? "bg-blue-600 text-white"
+            : "bg-gray-100 text-gray-900"
+        }`}
+      >
+        <p className="whitespace-pre-wrap">
+          {message.answer}
+          {message.isStreaming && <span className="animate-pulse">▊</span>}
+        </p>
 
-const initialState: ChatState = {
-  answer: undefined,
-  sources: undefined,
-  error: undefined,
-};
+        {!isUser && message.sources && message.sources.length > 0 && (
+          <div className="mt-3 pt-2 border-t border-gray-200">
+            <p className="text-xs font-semibold text-gray-500 mb-2">Sources:</p>
+            <div className="space-y-2">
+              {message.sources.map((source, sIdx) => (
+                <div key={sIdx} className="text-xs bg-white rounded p-2">
+                  <p className="font-medium text-gray-700">{source.title}</p>
+                  <p className="text-gray-500 truncate">{source.snippet}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
+const emptyState = (
+  <div className="flex items-center justify-center h-full">
+    <p className="text-gray-500 text-center">
+      Ask me anything about your knowledge base.
+      <br />
+      <span className="text-sm">
+        I&apos;ll search your documents and provide answers with sources.
+      </span>
+    </p>
+  </div>
+);
 
 export function ChatInterface() {
-  const [state, formAction, isPending] = useActionState(askQuestionAction, initialState);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
-  const [messages, setMessages] = React.useState<Message[]>([]);
-
-  useEffect(() => {
-    if (state.answer) {
-      const question = inputRef.current?.value || "";
-      setMessages((prev) => [
-        ...prev,
-        {
-          question,
-          answer: state.answer!,
-          sources: state.sources,
-        },
-      ]);
-      if (inputRef.current) {
-        inputRef.current.value = "";
-      }
-    }
-  }, [state.answer, state.sources]);
-
-  useEffect(() => {
+  const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
+
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+
+      const question = input.trim();
+      if (!question || isLoading) return;
+
+      setInput("");
+      setIsLoading(true);
+
+      const userMessage: Message = {
+        question,
+        answer: question,
+      };
+
+      const assistantMessage: Message = {
+        question,
+        answer: "",
+        isStreaming: true,
+      };
+
+      setMessages((prev) => [...prev, userMessage, assistantMessage]);
+
+      abortControllerRef.current = new AbortController();
+
+      try {
+        const response = await fetch(
+          `/api/chat/stream?question=${encodeURIComponent(question)}`,
+          {
+            signal: abortControllerRef.current.signal,
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to get response");
+        }
+
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
+
+        if (!reader) {
+          throw new Error("Failed to read response");
+        }
+
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              const data = line.slice(6);
+
+              try {
+                const parsed = JSON.parse(data);
+
+                if (parsed.chunk) {
+                  setMessages((prev) => {
+                    const newMessages = [...prev];
+                    const lastMsg = newMessages[newMessages.length - 1];
+                    if (lastMsg && lastMsg.isStreaming) {
+                      lastMsg.answer += parsed.chunk;
+                    }
+                    return newMessages;
+                  });
+                } else if (parsed.done) {
+                  setMessages((prev) => {
+                    const newMessages = [...prev];
+                    const lastMsg = newMessages[newMessages.length - 1];
+                    if (lastMsg && lastMsg.isStreaming) {
+                      lastMsg.isStreaming = false;
+                      lastMsg.sources = parsed.sources;
+                    }
+                    return newMessages;
+                  });
+                } else if (parsed.error) {
+                  throw new Error(parsed.error);
+                }
+              } catch {
+                // Skip invalid JSON
+              }
+            }
+          }
+        }
+      } catch (error) {
+        setMessages((prev) => {
+          const newMessages = [...prev];
+          const lastMsg = newMessages[newMessages.length - 1];
+          if (lastMsg && lastMsg.isStreaming) {
+            lastMsg.isStreaming = false;
+            lastMsg.answer = `Error: ${
+              error instanceof Error ? error.message : "Failed to get response"
+            }`;
+          }
+          return newMessages;
+        });
+      } finally {
+        setIsLoading(false);
+        abortControllerRef.current = null;
+      }
+    },
+    [input, isLoading]
+  );
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSubmit(e as unknown as React.FormEvent);
+      }
+    },
+    [handleSubmit]
+  );
 
   return (
     <div className="flex flex-col h-full max-w-4xl mx-auto w-full">
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.length === 0 && (
-          <div className="flex items-center justify-center h-full">
-            <p className="text-gray-500 text-center">
-              Ask me anything about your knowledge base.
-              <br />
-              <span className="text-sm">
-                I&apos;ll search your documents and provide answers with sources.
-              </span>
-            </p>
-          </div>
-        )}
+        {messages.length === 0 && emptyState}
 
         {messages.map((msg, idx) => (
           <div key={idx} className="space-y-3">
-            <div className="flex justify-end">
-              <div className="bg-blue-600 text-white rounded-lg px-4 py-2 max-w-[80%]">
-                <p className="whitespace-pre-wrap">{msg.question}</p>
-              </div>
-            </div>
-
-            <div className="flex justify-start">
-              <div className="bg-gray-100 text-gray-900 rounded-lg px-4 py-2 max-w-[80%]">
-                <p className="whitespace-pre-wrap">{msg.answer}</p>
-
-                {msg.sources && msg.sources.length > 0 && (
-                  <div className="mt-3 pt-2 border-t border-gray-200">
-                    <p className="text-xs font-semibold text-gray-500 mb-2">Sources:</p>
-                    <div className="space-y-2">
-                      {msg.sources.map((source, sIdx) => (
-                        <div key={sIdx} className="text-xs bg-white rounded p-2">
-                          <p className="font-medium text-gray-700">{source.title}</p>
-                          <p className="text-gray-500 truncate">{source.snippet}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            <MessageBubble
+              message={{ ...msg, answer: msg.question }}
+              isUser={true}
+            />
+            {msg.answer && (
+              <MessageBubble message={msg} isUser={false} />
+            )}
           </div>
         ))}
         <div ref={messagesEndRef} />
       </div>
 
       <div className="border-t p-4 bg-white">
-        <form action={formAction} className="flex gap-2">
+        <form onSubmit={handleSubmit} className="flex gap-2">
           <input
-            ref={inputRef}
             type="text"
-            name="question"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
             placeholder="Ask a question..."
             className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            disabled={isPending}
+            disabled={isLoading}
           />
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isLoading || !input.trim()}
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isPending ? "..." : "Send"}
+            {isLoading ? "..." : "Send"}
           </button>
         </form>
-
-        {state?.error && (
-          <p className="mt-2 text-sm text-red-600">{state.error}</p>
-        )}
       </div>
     </div>
   );
 }
-
-import React from "react";
