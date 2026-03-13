@@ -51,7 +51,8 @@ export default async function NotesPage() {
               <Link
                 key={note.id}
                 href={`/notes/${note.id}`}
-                className="block bg-white rounded-lg shadow p-6 hover:shadow-md transition"
+                className="block bg-white rounded-lg shadow p-6 hover:shadow-md transition note-card"
+                style={{ containIntrinsicHeight: 150, contentVisibility: "auto" as const }}
               >
                 <h2 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-1">
                   {note.title}
