@@ -1,23 +1,35 @@
-# State: React 19 Web Application
+# State: Personal Knowledge AI
 
 **Last Updated:** 2026-03-10
 
 ## Project Reference
 
-**Core Value:** Full-stack authentication system with modern React patterns and clean separation between authenticated and public routes.
+**Core Value:** Personal knowledge workspace with solid authentication, clean separation between public and authenticated surfaces, and a pragmatic RAG pipeline on top of user-owned data (notes + documents).
 
-**Current Focus:** Roadmap creation
+**Current Focus:** Phase 2 - Notes System
 
 ---
 
 ## Current Position
 
-| Attribute | Value |
-|-----------|-------|
-| **Phase** | Roadmap created |
-| **Plan** | Awaiting approval |
-| **Status** | Planning |
-| **Progress** | 0/2 phases planned |
+| Attribute    | Value                            |
+|-------------|-----------------------------------|
+| **Phase**   | 2 - Notes System                  |
+| **Release** | v0 (Phase 1–2)                    |
+| **Plan**    | In progress                       |
+| **Status**  | Building                          |
+| **Progress**| 1/2 phases of v0 complete         |
+
+---
+
+## Phase Status
+
+| Phase | Status | Completion |
+|-------|--------|------------|
+| 1 - Authentication & Core Setup | ✅ Complete | 100% |
+| 2 - Notes System                | 🔄 In Progress | 0% |
+
+> Long-term roadmap includes Phase 3–6 (Documents, RAG, Chat, UX/Perf) as defined in `ROADMAP.md`. Current execution focus is **v0**.
 
 ---
 
@@ -34,24 +46,26 @@
 
 ## Accumulated Context
 
-### Decisions Made
+### Phase 1 Completed
 
-1. **AUTH-02 (email verification) moved to v2** - Explicitly out of scope in PROJECT.md, contradicts v1 requirements
-2. **Two-phase structure** - Authentication core (Phase 1) → Protected Dashboard (Phase 2)
-3. **Fine granularity** - 9 requirements split into 2 phases = natural boundaries
+- Login/register with useActionState
+- Session persistence via httpOnly cookies
+- Protected routes via middleware
+- Logout functionality
+- Session verification utilities (`src/lib/session.ts`)
 
-### Research Context
+### Phase 2: Notes System
 
-- Research completed with HIGH confidence
-- Stack confirmed: Auth.js v5, bcryptjs, jose, Zod
-- Critical pitfalls identified: CVE-2025-29927, Server Actions as public endpoints, cookie security
-- Phase 1 addresses all security-critical patterns
+**Requirements:** NOTE-01 → NOTE-05
+- NOTE-01: User can create notes
+- NOTE-02: User can edit notes
+- NOTE-03: User can delete notes
+- NOTE-04: Notes belong to a user
+- NOTE-05: Notes list loads quickly
 
-### Todos
-
-- [ ] Approve roadmap
-- [ ] Plan Phase 1 (Authentication Core)
-- [ ] Plan Phase 2 (Protected Dashboard)
+**Implementation Surfaces (Next.js App Router):**
+- Server actions: `get-notes`, `get-note`, `create-note`, `update-note`, `delete-note`
+- UI: dashboard notes list, note editor view, create/delete flows
 
 ---
 
@@ -59,9 +73,26 @@
 
 **Previous Sessions:**
 
-- 2026-03-10: Project initialization, requirements defined, research completed
+- 2026-03-10: Project initialization, Phase 1 complete
 
-**Next Steps:**
+**Next Steps (GSD Loop):**
 
-1. User approves roadmap
-2. `/gsd-plan-phase 1` to create authentication core plan
+1. Finalise Phase 2 plan in code (`notes` server actions + dashboard UI).
+2. Implement and wire `get-notes` + list UI (NOTE-01, NOTE-05).
+3. Implement `create-note` + editor (NOTE-01).
+4. Implement `update-note` (NOTE-02).
+5. Implement `delete-note` (NOTE-03).
+6. Enforce ownership checks on all notes operations (NOTE-04).
+7. Mark Phase 2 as ✅ in `ROADMAP.md` once the above are done.
+
+---
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 1 | tạo mới docs trong dự án | 2026-03-13 | 2780488 | [1-t-o-m-i-docs-trong-d-n](./quick/1-t-o-m-i-docs-trong-d-n/) |
+
+---
+
+Last activity: 2026-03-13 - Completed quick task 1: tạo mới docs trong dự án
