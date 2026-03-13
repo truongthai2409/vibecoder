@@ -38,6 +38,7 @@ Build a personal knowledge workspace where each user can securely store notes an
 * [ ] **Phase 5: AI Knowledge Chat** _(v2)_
   - [x] 05-01-PLAN.md → AI Chat Interface
 * [ ] **Phase 6: UX & Performance Improvements** _(v2)_
+  - [x] 06-01-PLAN.md → Streaming, Search, Optimizations
 
 ---
 
