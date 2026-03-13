@@ -1,33 +1,116 @@
-# React 19 Web Application
+# Personal Knowledge AI
 
 ## What This Is
 
-A Next.js 16 web application with React 19 using App Router. Features authentication (login/register), server actions with useActionState for form handling, TailwindCSS for styling, and MUI for complex components. Uses TypeScript throughout.
+Personal Knowledge AI is a knowledge management web application that allows users to store notes, upload documents, and interact with an AI assistant that can answer questions based on their personal knowledge base.
+
+The application combines note-taking functionality with Retrieval-Augmented Generation (RAG) to enable contextual AI conversations using the user's own data.
+
+Inspired by tools like Notion AI and ChatGPT with document memory.
+
+---
 
 ## Core Value
 
-Full-stack authentication system with modern React patterns and clean separation between authenticated and public routes.
+Provide users with a private AI assistant that understands their personal notes and documents.
+
+Users can:
+
+- Write and organize notes
+- Upload documents (PDF, TXT, DOCX)
+- Ask AI questions based on their knowledge base
+- Retrieve insights from stored information
+
+---
+
+## Key Features
+
+### Notes System
+
+Users can create, edit, delete, and organize personal notes.
+
+### Document Upload
+
+Users can upload documents which will be processed and stored for AI retrieval.
+
+### AI Knowledge Chat
+
+Users can ask questions and the AI will answer using their notes and uploaded documents as context.
+
+### Semantic Search
+
+Content is embedded and stored in a vector database to enable semantic search.
+
+---
+
+## Tech Stack
+
+Frontend:
+
+- Next.js (App Router)
+- React 19
+- TypeScript
+- TailwindCSS
+- MUI
+
+Backend:
+
+- Supabase (Database + Auth + Storage)
+- Supabase pgvector (Vector database)
+
+AI Stack:
+
+- LangChain
+- OpenAI / compatible LLM
+- Embedding models
+
+---
+
+## System Architecture
+
+User Data Flow:
+
+User Note / Document  
+↓  
+Text Chunking  
+↓  
+Embedding Generation  
+↓  
+Vector Storage (pgvector)  
+↓  
+User Question  
+↓  
+Semantic Retrieval  
+↓  
+Context + Prompt  
+↓  
+LLM Response
+
+---
 
 ## Requirements
 
-### Validated
-
-(None yet — ship to validate)
-
 ### Active
 
-- [ ] User can register with email/password
-- [ ] User can login with email/password
-- [ ] Session persists via httpOnly cookies
-- [ ] Protected dashboard routes
-- [ ] Server-side form validation with useActionState
+- User authentication
+- Notes CRUD system
+- Document upload system
+- Document text extraction
+- Text chunking pipeline
+- Embedding generation
+- Vector storage using pgvector
+- Semantic search
+- AI chat interface
+- RAG pipeline
 
-### Out of Scope
+### Out of Scope (Phase Later)
 
- (Google, Git- OAuthHub) — defer to future
-- Email verification — defer to future
-- Password reset — defer to future
-- Database integration — mock for now
+- Real-time collaboration
+- Public knowledge sharing
+- Mobile app
+- Team workspace
+
+---
 
 ## Context
 
@@ -41,17 +124,22 @@ Full-stack authentication system with modern React patterns and clean separation
 
 ## Constraints
 
-- **Tech Stack**: Next.js 16, React 19, TypeScript, TailwindCSS, MUI — Required
-- **Auth Pattern**: Server actions with useActionState — Required
-- **Cookie Security**: httpOnly, secure in production, sameSite: lax — Required
+- Next.js App Router only
+- Cookie Security: httpOnly, secure in production, sameSite: lax — Required
+- Supabase for backend services
+- pgvector for embeddings
+- RAG pipeline must support note + document sources
+
+---
 
 ## Key Decisions
 
-| Decision | Rationale | Outcome |
-|----------|-----------|---------|
-| Server actions for forms | React 19 best practice | — Pending |
-| Route groups structure | Separate auth/dashboard concerns | — Pending |
-| TailwindCSS + MUI | Utility classes for layout, MUI for complex components | — Pending |
 
----
-*Last updated: 2026-03-10 after initialization*
+| Decision  | Reason                                 |
+| --------- | -------------------------------------- |
+| Supabase  | Simplifies database, auth, and storage |
+| pgvector  | Native vector search                   |
+| LangChain | Simplifies RAG pipeline                |
+| Next.js   | Fullstack React framework              |
+
+

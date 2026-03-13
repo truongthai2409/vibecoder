@@ -1,79 +1,59 @@
-# Requirements: React 19 Web Application
-
+# Requirements: Personal Knowledge AI
 **Defined:** 2026-03-10
-**Core Value:** Full-stack authentication system with modern React patterns and clean separation between authenticated and public routes.
-
-## v1 Requirements
-
-Requirements for initial release. Each maps to roadmap phases.
-
-### Authentication
-
-- [ ] **AUTH-01**: User can register with email and password
-- [ ] **AUTH-03**: User can login with email and password
-- [ ] **AUTH-04**: User session persists across browser refresh via httpOnly cookies
-- [ ] **AUTH-05**: User can logout from any page
-- [ ] **AUTH-06**: Protected routes redirect unauthenticated users to login
-- [ ] **AUTH-07**: Server-side form validation with Zod schemas
-
-### Dashboard
-
-- [ ] **DASH-01**: Authenticated users can access dashboard
-- [ ] **DASH-02**: Dashboard displays user session info
-- [ ] **DASH-03**: Logout button accessible from dashboard
-
-## v2 Requirements
-
-Deferred to future release. Tracked but not in current roadmap.
-
-### Authentication
-
-- [ ] **AUTH-02**: User receives email verification after signup
-- **AUTH-08**: OAuth login (Google, GitHub)
-- **AUTH-09**: Password reset via email
-- **AUTH-10**: Email verification link resend
-
-### Security
-
-- **SECR-01**: Multi-factor authentication
-- **SECR-02**: Session timeout configuration
-- **SECR-03**: Login attempt rate limiting
-
-## Out of Scope
-
-Explicitly excluded. Documented to prevent scope creep.
-
-| Feature | Reason |
-|---------|--------|
-| OAuth (Google, GitHub) | Defer until users demand it |
-| Email verification | Not required for MVP |
-| Password reset | Not required for MVP |
-| Multi-factor authentication | Not required for MVP |
-| Role-based access control | Single user type for v1 |
-| Database integration | Mock storage for now |
-
-## Traceability
-
-Which phases cover which requirements. Updated during roadmap creation.
-
-| Requirement | Phase | Status |
-|-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | v2 (Out of scope) | Deferred |
-| AUTH-03 | Phase 1 | Pending |
-| AUTH-04 | Phase 1 | Pending |
-| AUTH-05 | Phase 1 | Pending |
-| AUTH-06 | Phase 1 | Pending |
-| AUTH-07 | Phase 1 | Pending |
-| DASH-01 | Phase 2 | Pending |
-| DASH-02 | Phase 2 | Pending |
-| DASH-03 | Phase 2 | Pending |
-
-**Coverage:**
-- v1 requirements: 9 total (AUTH-02 moved to v2)
-- Mapped to phases: 9
-- Unmapped: 0 ✓
 
 ---
-*Requirements defined: 2026-03-10*
-*Last updated: 2026-03-10 after research synthesis*
+
+## Phase 1 — Authentication
+
+AUTH-01 User can register with email/password  
+AUTH-02 User can login with credentials  
+AUTH-03 Session persists via cookies  
+AUTH-04 Protected routes require authentication  
+AUTH-05 User can logout
+
+---
+
+## Phase 2 — Notes System
+
+NOTE-01 User can create notes  
+NOTE-02 User can edit notes  
+NOTE-03 User can delete notes  
+NOTE-04 Notes belong to a user  
+NOTE-05 Notes list loads quickly
+
+---
+
+## Phase 3 — Document System
+
+DOC-01 User can upload documents  
+DOC-02 Files stored in Supabase Storage  
+DOC-03 Document metadata saved in database  
+DOC-04 Documents linked to user
+
+---
+
+## Phase 4 — RAG Pipeline
+
+RAG-01 Documents converted to text  
+RAG-02 Text chunking pipeline  
+RAG-03 Embeddings generated  
+RAG-04 Embeddings stored in vector DB  
+RAG-05 Semantic retrieval works
+
+---
+
+## Phase 5 — AI Chat
+
+CHAT-01 User can ask AI questions  
+CHAT-02 System retrieves relevant chunks  
+CHAT-03 Context sent to LLM  
+CHAT-04 AI generates response  
+CHAT-05 Chat history stored
+
+---
+
+## Phase 6 — Improvements
+
+UX-01 Streaming responses  
+UX-02 Semantic search  
+UX-03 Performance optimization

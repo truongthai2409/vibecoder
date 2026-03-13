@@ -1,23 +1,21 @@
-import { HeroSection } from "@/components/home/HeroSection";
-import { MedicineSearch } from "@/components/home/MedicineSearch";
-import { CategoryGrid } from "@/components/home/CategoryGrid";
-import { PopularProducts } from "@/components/home/PopularProducts";
-import { PromotionSlider } from "@/components/home/PromotionSlider";
-import { HealthTips } from "@/components/home/HealthTips";
-import { TrustSection } from "@/components/home/TrustSection";
-import { FooterCTA } from "@/components/home/FooterCTA";
+import { Header } from "@/components/landing/Header";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { FeaturesSection } from "@/components/landing/FeaturesSection";
+import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
+import { CTASection } from "@/components/landing/CTASection";
+import { Footer } from "@/components/landing/Footer";
 
 export default function Home() {
   return (
-    <main className="bg-gray-50">
-      <HeroSection />
-      <MedicineSearch />
-      <CategoryGrid />
-      <PopularProducts />
-      <PromotionSlider />
-      <HealthTips />
-      <TrustSection />
-      <FooterCTA />
-    </main>
+    <>
+      <Header />
+      <main>
+        <HeroSection />
+        <FeaturesSection />
+        <HowItWorksSection />
+        <CTASection />
+      </main>
+      <Footer />
+    </>
   );
 }
