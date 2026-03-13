@@ -36,7 +36,7 @@ Build a personal knowledge workspace where each user can securely store notes an
 * [ ] **Phase 4: RAG Pipeline** _(v1)_
   - [x] 04-01-PLAN.md → RAG Pipeline
 * [ ] **Phase 5: AI Knowledge Chat** _(v2)_
-  - [ ] 05-01-PLAN.md → AI Chat Interface
+  - [x] 05-01-PLAN.md → AI Chat Interface
 * [ ] **Phase 6: UX & Performance Improvements** _(v2)_
 
 ---

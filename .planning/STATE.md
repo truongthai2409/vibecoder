@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: in_progress
-last_updated: "2026-03-13T10:11:25.000Z"
+status: unknown
+last_updated: "2026-03-13T10:13:46.367Z"
 last_activity: "2026-03-13 - Completed plan 04-01: RAG Pipeline"
 progress:
   total_phases: 4
@@ -14,13 +14,13 @@ progress:
 
 # State: Personal Knowledge AI
 
-**Last Updated:** 2026-03-10
+**Last Updated:** 2026-03-13
 
 ## Project Reference
 
 **Core Value:** Personal knowledge workspace with solid authentication, clean separation between public and authenticated surfaces, and a pragmatic RAG pipeline on top of user-owned data (notes + documents).
 
-**Current Focus:** Phase 3 - Documents System
+**Current Focus:** Phase 5 - AI Knowledge Chat
 
 ---
 
@@ -28,11 +28,11 @@ progress:
 
 | Attribute    | Value                            |
 |-------------|-----------------------------------|
-| **Phase**   | 4 - RAG Pipeline                 |
-| **Release** | v1 (Phase 3–4)                  |
-| **Plan**    | Completed                         |
+| **Phase**   | 5 - AI Knowledge Chat            |
+| **Release** | v2 (Phase 5–6)                  |
+| **Plan**    | Completed (05-01)               |
 | **Status**  | Building                         |
-| **Progress**| 4/4 phases of v1 complete       |
+| **Progress**| 5/6 phases of v2 complete       |
 
 ---
 
@@ -44,8 +44,10 @@ progress:
 | 2 - Notes System                | ✅ Complete | 100% |
 | 3 - Documents System            | ✅ Complete | 100% |
 | 4 - RAG Pipeline               | ✅ Complete | 100% |
+| 5 - AI Knowledge Chat          | ✅ Complete | 100% |
+| 6 - UX & Performance           | 🔄 In Progress | 0% |
 
-> v1 release (Phase 3–4) is now complete. Next: Phase 5 – AI Knowledge Chat.
+> v2 release (Phase 5–6) in progress. Phase 5 complete.
 
 ---
 
@@ -96,6 +98,24 @@ progress:
 - UI: documents list page with upload modal
 - Storage: Supabase Storage bucket (requires manual setup)
 
+### Phase 5: AI Knowledge Chat
+
+**Requirements:** CHAT-01 → CHAT-05
+- CHAT-01: User can ask AI questions about their knowledge base
+- CHAT-02: AI retrieves relevant document chunks
+- CHAT-03: AI generates contextual responses
+- CHAT-04: Sources displayed with responses
+- CHAT-05: Chat history persists
+
+**Implementation Surfaces:**
+- Server actions: `ask-question` (RAG + LLM), `get-chat-history`
+- UI: chat page at /chat with message bubbles
+- Database: chat_messages table with RLS policies
+
+**User Setup Required:**
+- OPENAI_API_KEY in .env.local
+- Run chat-schema.sql in Supabase
+
 ---
 
 ## Session Continuity
@@ -106,13 +126,9 @@ progress:
 
 **Next Steps (GSD Loop):**
 
-1. Finalise Phase 2 plan in code (`notes` server actions + dashboard UI).
-2. Implement and wire `get-notes` + list UI (NOTE-01, NOTE-05).
-3. Implement `create-note` + editor (NOTE-01).
-4. Implement `update-note` (NOTE-02).
-5. Implement `delete-note` (NOTE-03).
-6. Enforce ownership checks on all notes operations (NOTE-04).
-7. Mark Phase 2 as ✅ in `ROADMAP.md` once the above are done.
+1. Complete Phase 5 user setup (OpenAI API key, Supabase SQL)
+2. Verify chat functionality works end-to-end
+3. Proceed to Phase 6: UX & Performance improvements
 
 ---
 
@@ -124,4 +140,4 @@ progress:
 
 ---
 
-Last activity: 2026-03-13 - Completed plan 04-01: RAG Pipeline
+Last activity: 2026-03-13 - Completed plan 05-01: AI Knowledge Chat
