@@ -48,6 +48,10 @@ API_URL=http://localhost:3000/api
 | Variable | Description | Required |
 |----------|-------------|----------|
 | `API_URL` | Backend API URL | ✅ Yes |
+| `OPENAI_API_KEY` | OpenAI key for embeddings and LLM calls | ✅ Yes |
+| `SUPABASE_URL` | Supabase project URL (for pgvector writes/reads) | ✅ Yes |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key used by server actions to write vectors | ✅ Yes |
+| `SUPABASE_VECTOR_TABLE` | Table name for storing embeddings (defaults to `knowledge`) | ⚪ Recommended |
 
 ### 3. Run Development Server
 

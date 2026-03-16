@@ -167,7 +167,7 @@ None — this action requires no parameters.
 #### Return Type
 
 ```typescript
-// Always redirects to /auth/login
+// Always redirects to /login
 // No return value
 ```
 
@@ -535,6 +535,155 @@ export default async function NotesPage() {
 
 ---
 
+## Semantic AI Actions
+
+This feature set ships helper utilities in `src/lib/ai.ts` to call OpenAI embeddings, persist them into Supabase pgvector, and query the `semantic_search` RPC referenced in `docs/ARCHITECTURE.md`.
+
+### `embedDocumentAction`
+
+Creates an embedding for a note or uploaded document and upserts it into the pgvector table.
+
+**File:** `src/app/(dashboard)/action/notes/embed-document.ts`
+
+#### Purpose
+
+Uses `getOpenAiEmbedding` to convert the submitted text into a dense vector, then writes the vector + metadata into the Supabase vector table (`SUPABASE_VECTOR_TABLE`, default `knowledge`) scoped by `owner_id`.
+
+#### Input Parameters (FormData)
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `title` | string | ❌ No | Friendly label for the document |
+| `text` | string | ✅ Yes | Full text that should be embedded |
+| `sourceUrl` | string | ❌ No | Optional reference URL for the document |
+
+#### Return Type
+
+```typescript
+type EmbedDocumentState = {
+  error?: string;
+  success?: boolean;
+};
+
+// On success: { success: true }
+// On error: { error: "message" }
+```
+
+#### Error Cases
+
+| Error Message | Condition |
+|----------------|-----------|
+| `"Nội dung là bắt buộc"` | `text` field is empty |
+| `"Vui lòng đăng nhập"` | Session is missing |
+| `"Lỗi server"` | Any OpenAI or Supabase request fails |
+
+#### Usage Example
+
+```tsx
+"use client";
+import { useActionState } from "react";
+import { embedDocumentAction } from "./action/notes/embed-document";
+
+const initial = { error: undefined as string | undefined };
+
+export function DocumentUploader() {
+  const [state, formAction, isPending] = useActionState(
+    embedDocumentAction,
+    initial
+  );
+
+  return (
+    <form action={formAction}>
+      {state?.error && <p className="error">{state.error}</p>}
+      <input name="title" placeholder="Document title" />
+      <textarea name="text" placeholder="Paste document text..." required />
+      <input name="sourceUrl" placeholder="Source URL" />
+      <button type="submit" disabled={isPending}>
+        {isPending ? "Embedding..." : "Save to vector store"}
+      </button>
+    </form>
+  );
+}
+```
+
+### `queryKnowledgeAction`
+
+Embeds a query string and calls the Supabase `semantic_search` RPC to surface semantic matches scoped to the current user.
+
+**File:** `src/app/(dashboard)/action/notes/query-knowledge.ts`
+
+#### Purpose
+
+Translates the prompt into a vector (`getOpenAiEmbedding`) and fetches `KnowledgeRecord[]` hits via `searchKnowledge`. Results are returned verbatim so the dashboard can render snippets, titles, and source URLs.
+
+#### Input Parameters (FormData)
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `prompt` | string | ✅ Yes | Free-text question or search query |
+
+#### Return Type
+
+```typescript
+type SemanticSearchState = {
+  error?: string;
+  hits?: KnowledgeRecord[];
+};
+
+type KnowledgeRecord = {
+  id: string;
+  title: string;
+  snippet: string;
+  source_url?: string;
+  score?: number;
+};
+
+// On success: { hits: KnowledgeRecord[] }
+// On error: { error: "message" }
+```
+
+#### Error Cases
+
+| Error Message | Condition |
+|---------------|-----------|
+| `"Nhập câu hỏi"` | Empty prompt |
+| `"Vui lòng đăng nhập"` | Session missing |
+| `"Lỗi server"` | Embedding or Supabase RPC fails |
+
+#### Usage Example
+
+```tsx
+"use client";
+import { useActionState } from "react";
+import { queryKnowledgeAction } from "./action/notes/query-knowledge";
+
+const initial = { error: undefined as string | undefined };
+
+export function KnowledgeChat() {
+  const [state, formAction, isPending] = useActionState(
+    queryKnowledgeAction,
+    initial
+  );
+
+  return (
+    <form action={formAction}>
+      {state?.error && <p className="error">{state.error}</p>}
+      <input name="prompt" placeholder="Ask about your documents" required />
+      <button type="submit" disabled={isPending}>
+        {isPending ? "Searching..." : "Search"}
+      </button>
+      {state?.hits?.map((hit) => (
+        <article key={hit.id}>
+          <h3>{hit.title}</h3>
+          <p>{hit.snippet}</p>
+          {hit.source_url && <a href={hit.source_url}>{hit.source_url}</a>}
+        </article>
+      ))}
+    </form>
+  );
+}
+```
+
 ## Session Utilities
 
 ### `getSession`
@@ -569,7 +718,7 @@ export default async function ProfilePage() {
   const user = await getSession();
 
   if (!user) {
-    redirect("/auth/login");
+    redirect("/login");
   }
 
   return (

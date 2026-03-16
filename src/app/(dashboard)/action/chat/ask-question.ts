@@ -1,7 +1,7 @@
 "use server";
 
-import { getSession } from "@/lib/session";
-import { getOpenAiEmbedding, searchKnowledge, type KnowledgeRecord } from "@/lib/ai";
+import { getSession } from "@/lib/session/session";
+import { getOpenAiEmbedding, searchKnowledge, type KnowledgeRecord } from "@/lib/ai/ai";
 
 type AskQuestionState = {
   answer?: string;

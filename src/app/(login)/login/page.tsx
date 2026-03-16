@@ -2,7 +2,8 @@
 
 import { useActionState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { loginAction } from "./action/login";
+import Link from "next/link";
+import { loginAction } from "../action/login";
 
 const initialState = { error: undefined as string | undefined };
 
@@ -76,6 +77,13 @@ function LoginForm() {
             {isPending ? "Đang đăng nhập..." : "Đăng nhập"}
           </button>
         </form>
+
+        <p className="mt-4 text-center text-sm text-gray-600">
+          Chưa có tài khoản?{" "}
+          <Link href="/register" className="text-blue-600 hover:underline">
+            Đăng ký
+          </Link>
+        </p>
       </div>
     </div>
   );

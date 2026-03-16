@@ -2,11 +2,11 @@
 
 import { cookies } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase";
-import { extractText, chunkText } from "@/lib/rag";
+import { extractText, chunkText } from "@/lib/rag/rag";
 import {
   getOpenAiEmbedding,
   upsertKnowledgeVector,
-} from "@/lib/ai";
+} from "@/lib/ai/ai";
 
 type ProcessDocumentState = {
   error?: string;

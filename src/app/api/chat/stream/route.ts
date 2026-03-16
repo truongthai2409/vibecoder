@@ -1,5 +1,5 @@
-import { getSession } from "@/lib/session";
-import { getOpenAiEmbedding, searchKnowledge, type KnowledgeRecord } from "@/lib/ai";
+import { getSession } from "@/lib/session/session";
+import { getOpenAiEmbedding, searchKnowledge, type KnowledgeRecord } from "@/lib/ai/ai";
 
 const OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions";
 const OPENAI_MODEL = "gpt-3.5-turbo";

@@ -273,7 +273,7 @@ Server Action → API_URL/auth/me (token) → Supabase Auth
 │     ↓                                                         │
 │  2. Middleware checks for access_token cookie                │
 │     ↓                                                         │
-│  3. If missing → redirect to /auth/login                     │
+│  3. If missing → redirect to /login                     │
 │     If present → allow request to proceed                    │
 │     ↓                                                         │
 │  4. Dashboard layout fetches user session                     │
@@ -303,7 +303,7 @@ export function middleware(request: NextRequest) {
 
   if (isProtected && !token) {
     return NextResponse.redirect(
-      new URL("/auth/login", request.url)
+      new URL("/login", request.url)
     );
   }
 
@@ -650,3 +650,22 @@ LLM Response
 - [API Reference](./API.md) — Server actions documentation
 - [README](../README.md) — Project overview and setup
 - [AGENTS.md](../AGENTS.md) — Development guidelines
+
+## Semantic AI Pipeline
+
+The dashboard stores semantic vectors in Supabase pgvector so knowledge chat and other AI-assisted experiences can reason about user uploads and notes. Server actions in src/app/(dashboard)/action/notes pair with the helpers in src/lib/ai.ts to implement this pipeline end to end:
+
+1. embedDocumentAction validates the payload, creates an OpenAI embedding (getOpenAiEmbedding), and writes the vector plus metadata into the table defined by SUPABASE_VECTOR_TABLE (default knowledge). Each insert also stores owner_id so queries remain scoped to the authenticated user.
+2. searchKnowledge invokes the Supabase semantic_search RPC, passing the query embedding, a match_count, and the owner_id of the current session. Results are typed as KnowledgeRecord (title, snippet, optional source_url, ranking score) and returned by queryKnowledgeAction.
+3. The UI uses useActionState to call these actions, display loading states, and surface either state?.error or the retrieved snippets.
+
+Required environment variables:
+
+| Variable | Purpose |
+|----------|---------|
+| OPENAI_API_KEY | OpenAI key used for creating embeddings |
+| SUPABASE_URL | Base URL of the Supabase project |
+| SUPABASE_SERVICE_ROLE_KEY | Service role key for writing/searching pgvector data |
+| SUPABASE_VECTOR_TABLE | Table that holds embedding rows (defaults to knowledge) |
+
+The Supabase table should expose at least embedding, metadata, owner_id, and created_at columns, and the semantic_search RPC should accept { query_embedding, match_count, owner_id } to limit results to the requesting user.

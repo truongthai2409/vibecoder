@@ -9,5 +9,5 @@ export async function logoutAction() {
   cookieStore.delete("access_token");
   cookieStore.delete("refresh_token");
 
-  redirect("/auth/login");
+  redirect("/login");
 }
