@@ -1,23 +1,7 @@
-import { cookies } from "next/headers";
-
-async function getUser() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("access_token")?.value;
-  if (!token) return null;
-
-  try {
-    const res = await fetch(`${process.env.API_URL}/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
+import { getSession } from "@/lib/session/session";
 
 export default async function SettingsPage() {
-  const user = await getUser();
+  const user = await getSession();
 
   return (
     <div className="space-y-6">

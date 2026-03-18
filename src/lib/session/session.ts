@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { createSupabaseServerClient } from "@/lib/supabase";
 
 export interface SessionUser {
   id: string;
@@ -7,21 +7,20 @@ export interface SessionUser {
 }
 
 export async function getSession(): Promise<SessionUser | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("access_token")?.value;
-
-  if (!token) return null;
-
   try {
-    const res = await fetch(`${process.env.API_URL}/auth/me`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
 
-    if (!res.ok) return null;
+    if (error || !user) return null;
 
-    return await res.json();
+    return {
+      id: user.id,
+      email: user.email!,
+      fullName: user.user_metadata?.full_name ?? user.user_metadata?.fullName,
+    };
   } catch {
     return null;
   }
@@ -38,6 +37,13 @@ export async function requireSession(): Promise<SessionUser> {
 }
 
 export async function getToken(): Promise<string | null> {
-  const cookieStore = await cookies();
-  return cookieStore.get("access_token")?.value ?? null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    return session?.access_token ?? null;
+  } catch {
+    return null;
+  }
 }

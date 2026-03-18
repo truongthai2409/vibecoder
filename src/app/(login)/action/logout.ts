@@ -1,13 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase";
 
 export async function logoutAction() {
-  const cookieStore = await cookies();
-
-  cookieStore.delete("access_token");
-  cookieStore.delete("refresh_token");
+  const supabase = await createSupabaseServerClient();
+  await supabase.auth.signOut();
 
   redirect("/login");
 }

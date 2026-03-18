@@ -1,7 +1,7 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase";
 
 type LoginState = {
   error?: string;
@@ -13,47 +13,24 @@ export async function loginAction(
 ): Promise<LoginState> {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
-  // console.log("🚀 ~ loginAction ~ formData:", formData)
-  
-  if (!process.env.API_URL) {
-    return { error: "Lỗi cấu hình server" };
-  }
 
   if (!email || !password) {
     return { error: "Email và mật khẩu là bắt buộc" };
   }
 
   try {
-    const res = await fetch(`${process.env.API_URL}/auth/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
+    const supabase = await createSupabaseServerClient();
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
     });
 
-    if (!res.ok) {
-      return { error: "Invalid credentials" };
+    if (error) {
+      return { error: error.message === "Invalid login credentials"
+        ? "Email hoặc mật khẩu không đúng"
+        : error.message };
     }
-
-    const data = await res.json();
-
-    // Set httpOnly cookies
-    const cookieStore = await cookies();
-
-    cookieStore.set("access_token", data.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
-
-    cookieStore.set("refresh_token", data.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
   } catch {
     return { error: "Server error" };
   }

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase";
 
 type RegisterState = {
   error?: string;
@@ -15,10 +16,6 @@ export async function registerAction(
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
-  if (!process.env.API_URL) {
-    return { error: "Lỗi cấu hình server" };
-  }
-
   if (!fullName || !email || !password || !confirmPassword) {
     return { error: "Tất cả trường là bắt buộc" };
   }
@@ -32,16 +29,23 @@ export async function registerAction(
   }
 
   try {
-    const res = await fetch(`${process.env.API_URL}/auth/register`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    const supabase = await createSupabaseServerClient();
+
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+        },
       },
-      body: JSON.stringify({ fullName, email, password }),
     });
 
-    if (!res.ok) {
-      return { error: "Đăng ký thất bại. Vui lòng thử lại." };
+    if (error) {
+      if (error.message.includes("already registered")) {
+        return { error: "Email đã được sử dụng" };
+      }
+      return { error: error.message || "Đăng ký thất bại. Vui lòng thử lại." };
     }
   } catch {
     return { error: "Lỗi server" };

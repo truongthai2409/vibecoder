@@ -167,7 +167,7 @@ describe('registerAction', () => {
             'Content-Type': 'application/json',
           }),
           body: JSON.stringify({
-            fullName: 'John Doe',
+            name: 'John Doe',
             email: 'john@example.com',
             password: 'securepass',
           }),
